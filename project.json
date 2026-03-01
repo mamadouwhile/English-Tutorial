@@ -1,0 +1,69 @@
+{
+  "name": "GPT-Gmail TriAutomatique pour Inbox Zero",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "030051c3-1be3-4863-9dac-30a0e5916afa",
+      "name": "Déclencheur_Manuel",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [1500, -220]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {"name": "NomUtilisateur", "value": "Mahamadou Dembele"},
+            {"name": "RoleUtilisateur", "value": "Développeur Web & Testeur Automaticien"},
+            {"name": "EntrepriseUtilisateur", "value": "MaStartup"},
+            {"name": "URL_Entreprise", "value": "mastartup.com"},
+            {"name": "DescriptionEntreprise", "value": "Agence tech avec 5 employés, spécialisée dans les solutions web et automatisation"},
+            {"name": "DomainesExpertise", "value": "1. Développement Web & Mobile\n2. Automatisation et tests\n3. Solutions personnalisées"},
+            {"name": "CentresInteret", "value": "Innovation tech, IA, productivité, automatisation"},
+            {"name": "ObjectifsUtilisateur", "value": "Améliorer la gestion des emails et automatiser les réponses importantes"}
+          ]
+        },
+        "options": {}
+      },
+      "id": "55369ada-7a7e-4e0c-ab32-d3e45c298b1b",
+      "name": "Définir_ProfilUtilisateur",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [1720, -220]
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "limit": 20,
+        "filters": {"q": "in:inbox"}
+      },
+      "id": "4f75ffa6-e2a0-45ca-9876-eb53e3354903",
+      "name": "Gmail_RécupEmails",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [1960, -220],
+      "credentials": {"gmailOAuth2": {"id": "bt4lJXaMc3b8Xndm", "name": "Compte Gmail"}}
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "model": "=gpt-4",
+        "prompt": {
+          "messages": [
+            {
+              "content": "=**ProfilUtilisateur**:\n- **Nom**: {{ $('Définir_ProfilUtilisateur').item.json.NomUtilisateur }}\n- **Rôle**: {{ $('Définir_ProfilUtilisateur').item.json.RoleUtilisateur }} chez {{ $('Définir_ProfilUtilisateur').item.json.EntrepriseUtilisateur }}\n- **Description**: {{ $('Définir_ProfilUtilisateur').item.json.DescriptionEntreprise }}\n- **URL**: {{ $('Définir_ProfilUtilisateur').item.json.URL_Entreprise }}\n- **Domaines d'expertise**: {{ $('Définir_ProfilUtilisateur').item.json.DomainesExpertise }}\n- **Centres d'intérêt**: {{ $('Définir_ProfilUtilisateur').item.json.CentresInteret }}\n- **Objectifs**: {{ $('Définir_ProfilUtilisateur').item.json.ObjectifsUtilisateur }}\n\n**Instructions**:\nCatégoriser les emails en 4 statuts :\n- `Réponse requise` (needsResponse)\n- `Info importante` (importantInfo)\n- `Infos intéressantes` (interestingNews)\n- `Aucune action` (noActionNeeded)\n\nFormat de sortie JSON obligatoire :\n```\n{\n  statut: \"<Nom du statut>\",\n  raison: \"<Brève explication>\"\n}\n```"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f4e35c8f-58e3-412d-87b9-9f181b3c5d4d",
+      "name": "GPT4_CategorisationEmails",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [2400, -220],
+      "credentials": {"openAiApi": {"id": "L1ibBxvROgkbapWO", "name": "Compte OpenAI"}},
+      "continueOnFail": true
+    }
+  ]
+}
